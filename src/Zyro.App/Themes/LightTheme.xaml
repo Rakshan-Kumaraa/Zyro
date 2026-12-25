@@ -1,0 +1,53 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- ColorOS 17 Luminous Light Surfaces -->
+    <SolidColorBrush x:Key="CanvasBgBrush" Color="#FFF2F4F8"/>
+    <SolidColorBrush x:Key="TitleBarBgBrush" Color="#FFEAEEF5"/>
+    <SolidColorBrush x:Key="SurfaceCardBrush" Color="#FFFFFFFF"/>
+    <SolidColorBrush x:Key="SurfaceInsetBrush" Color="#FFEBF0F7"/>
+    <SolidColorBrush x:Key="SurfaceElevatedBrush" Color="#FFF6F8FC"/>
+
+    <!-- Clean Subtle Borders -->
+    <SolidColorBrush x:Key="BorderSubtleBrush" Color="#180F172A"/>
+    <SolidColorBrush x:Key="BorderStrongBrush" Color="#300F172A"/>
+    <SolidColorBrush x:Key="BorderFocusBrush" Color="#FF0A7CFF"/>
+
+    <!-- Typography -->
+    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#FF121620"/>
+    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#FF4B5568"/>
+    <SolidColorBrush x:Key="TextMutedBrush" Color="#FF7C879B"/>
+
+    <!-- Fallback Accent Brushes (overridden live by Windows AccentColorService) -->
+    <SolidColorBrush x:Key="AccentBrush" Color="#FF0A7CFF"/>
+    <LinearGradientBrush x:Key="AccentGradientBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#FF0A7CFF" Offset="0"/>
+        <GradientStop Color="#FF3C9BFF" Offset="1"/>
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="AccentHoverBrush" Color="#FF006AE0"/>
+    <SolidColorBrush x:Key="AccentPressedBrush" Color="#FF0057BA"/>
+    <SolidColorBrush x:Key="AccentSubtleBrush" Color="#1C0A7CFF"/>
+    <SolidColorBrush x:Key="AccentBorderBrush" Color="#550A7CFF"/>
+    <SolidColorBrush x:Key="AccentGlowBrush" Color="#240A7CFF"/>
+    <SolidColorBrush x:Key="AccentForegroundBrush" Color="#FFFFFFFF"/>
+
+    <!-- Semantic States -->
+    <SolidColorBrush x:Key="DangerBrush" Color="#FFE5384B"/>
+    <SolidColorBrush x:Key="DangerHoverBrush" Color="#FFF24D5F"/>
+    <SolidColorBrush x:Key="DangerSubtleBrush" Color="#1CE5384B"/>
+
+    <SolidColorBrush x:Key="SuccessBrush" Color="#FF16A368"/>
+    <SolidColorBrush x:Key="SuccessSubtleBrush" Color="#1C16A368"/>
+
+    <SolidColorBrush x:Key="WarningBrush" Color="#FFD98A00"/>
+    <SolidColorBrush x:Key="WarningSubtleBrush" Color="#1FD98A00"/>
+
+    <!-- Interactive Controls -->
+    <SolidColorBrush x:Key="ButtonHoverBrush" Color="#FFE4E9F2"/>
+    <SolidColorBrush x:Key="ButtonPressedBrush" Color="#FFD7DFEC"/>
+    <SolidColorBrush x:Key="SliderTrackBrush" Color="#1F0F172A"/>
+    <SolidColorBrush x:Key="SliderThumbBgBrush" Color="#FFFFFFFF"/>
+    <SolidColorBrush x:Key="SliderThumbGripBrush" Color="#FF0A7CFF"/>
+    <SolidColorBrush x:Key="PopupBgBrush" Color="#FFFFFFFF"/>
+    <SolidColorBrush x:Key="MeterTrackBrush" Color="#180F172A"/>
+</ResourceDictionary>

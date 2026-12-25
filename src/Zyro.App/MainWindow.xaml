@@ -1,0 +1,677 @@
+﻿<Window x:Class="Zyro.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Zyro"
+        Width="920" Height="640"
+        MinWidth="820" MinHeight="600"
+        WindowStyle="None"
+        ResizeMode="CanResize"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource CanvasBgBrush}"
+        Foreground="{DynamicResource TextPrimaryBrush}"
+        FontFamily="Segoe UI Variable Text, Segoe UI"
+        UseLayoutRounding="True"
+        TextOptions.TextFormattingMode="Display">
+
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="50"
+                      CornerRadius="0"
+                      GlassFrameThickness="0"
+                      ResizeBorderThickness="6"
+                      UseAeroCaptionButtons="False"/>
+    </WindowChrome.WindowChrome>
+
+    <Window.Resources>
+        <!-- Clean dropdown item showing Friendly Name + Sample Rate -->
+        <DataTemplate x:Key="DeviceItemTemplate">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0"
+                           Text="{Binding FriendlyName}"
+                           TextTrimming="CharacterEllipsis"
+                           VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="1"
+                           Text="{Binding RateLabel}"
+                           FontFamily="Cascadia Mono, Consolas"
+                           FontSize="11"
+                           Foreground="{DynamicResource TextMutedBrush}"
+                           Margin="10,0,0,0"
+                           VerticalAlignment="Center"/>
+            </Grid>
+        </DataTemplate>
+    </Window.Resources>
+
+    <!-- Outer 1px crisp frame border -->
+    <Border x:Name="RootBorder"
+            Background="{DynamicResource CanvasBgBrush}"
+            BorderBrush="{DynamicResource BorderSubtleBrush}"
+            BorderThickness="1">
+
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="52"/>    <!-- Unified Custom Titlebar -->
+                <RowDefinition Height="*"/>     <!-- Main Console Workspace -->
+            </Grid.RowDefinitions>
+
+            <!-- 1. STUDIO TITLEBAR (SINGLE SET OF 3 CRISP VECTOR WINDOW CONTROLS) -->
+            <Border Grid.Row="0"
+                    Background="{DynamicResource TitleBarBgBrush}"
+                    BorderBrush="{DynamicResource BorderSubtleBrush}"
+                    BorderThickness="0,0,0,1"
+                    Padding="18,0,10,0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Custom Zyro Vector Logo + Wordmark -->
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Border Width="28" Height="28" CornerRadius="7"
+                                Background="{DynamicResource AccentBrush}"
+                                Margin="0,0,10,0">
+                            <!-- Sculpted Z Acoustic Wave Vector -->
+                            <Viewbox Width="16" Height="16" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <Canvas Width="24" Height="24">
+                                    <Path Data="M 4,6 H 19 L 5,18 H 20"
+                                          Stroke="#FFFFFFFF"
+                                          StrokeThickness="2.8"
+                                          StrokeStartLineCap="Round"
+                                          StrokeEndLineCap="Round"
+                                          StrokeLineJoin="Round"/>
+                                    <Ellipse Width="3.5" Height="3.5" Fill="#FFFFFFFF" Canvas.Left="2.5" Canvas.Top="11"/>
+                                    <Ellipse Width="3.5" Height="3.5" Fill="#FFFFFFFF" Canvas.Left="18" Canvas.Top="9.5"/>
+                                </Canvas>
+                            </Viewbox>
+                        </Border>
+
+                        <StackPanel VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="ZYRO" FontSize="14" FontWeight="Bold"
+                                           Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                <Border CornerRadius="4" Padding="5,1" Margin="7,0,0,0" VerticalAlignment="Center"
+                                        Background="{DynamicResource AccentSubtleBrush}">
+                                    <TextBlock Text="AUDIO" FontSize="9" FontWeight="Bold"
+                                               Foreground="{DynamicResource AccentBrush}"/>
+                                </Border>
+                            </StackPanel>
+                            <TextBlock Text="Dual Bluetooth Router" FontSize="10.5"
+                                       Foreground="{DynamicResource TextMutedBrush}" Margin="0,-1,0,0"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- Segmented Engine Mode Switcher -->
+                    <Border Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center"
+                            Background="{DynamicResource SurfaceInsetBrush}"
+                            BorderBrush="{DynamicResource BorderSubtleBrush}"
+                            BorderThickness="1" CornerRadius="9" Padding="3"
+                            IsEnabled="{Binding CanChangeSetup}"
+                            AutomationProperties.Name="Audio Engine Mode">
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton Content="Instant Mode"
+                                         IsChecked="{Binding IsInstantMode}"
+                                         Style="{StaticResource SegmentedRadioStyle}"
+                                         ToolTip="Zero-driver capture. Automatically mutes laptop speakers while playing."/>
+                            <RadioButton Content="Compatibility (VB)"
+                                         IsChecked="{Binding IsCompatibilityMode}"
+                                         Style="{StaticResource SegmentedRadioStyle}"
+                                         ToolTip="Isolated VB-CABLE routing for desktop PCs or incompatible audio drivers."/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Utility Actions + Single Crisp 3-Button Window Control Group -->
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Content="{Binding ThemeToggleLabel}"
+                                Command="{Binding ToggleThemeCommand}"
+                                Style="{StaticResource StudioCompactButtonStyle}"
+                                WindowChrome.IsHitTestVisibleInChrome="True"
+                                AutomationProperties.Name="Switch Light or Dark Mode"
+                                Margin="0,0,6,0"/>
+
+                        <Button Content="Diagnostics"
+                                Command="{Binding ExportDiagnosticsCommand}"
+                                Style="{StaticResource StudioCompactButtonStyle}"
+                                WindowChrome.IsHitTestVisibleInChrome="True"
+                                AutomationProperties.Name="Export Local Diagnostics"
+                                Margin="0,0,10,0"/>
+
+                        <!-- Subtle vertical divider -->
+                        <Rectangle Width="1" Height="18" Fill="{DynamicResource BorderSubtleBrush}" Margin="0,0,6,0"/>
+
+                        <!-- Minimize -->
+                        <Button Click="OnMinimizeClick"
+                                Style="{StaticResource WindowCaptionButtonStyle}"
+                                ToolTip="Minimize"
+                                AutomationProperties.Name="Minimize Window">
+                            <Path Data="M 0,0 H 10" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                  StrokeThickness="1.3" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                        </Button>
+
+                        <!-- Maximize / Restore -->
+                        <Button Click="OnMaximizeRestoreClick"
+                                Style="{StaticResource WindowCaptionButtonStyle}"
+                                ToolTip="Maximize / Restore"
+                                AutomationProperties.Name="Maximize or Restore Window">
+                            <Path x:Name="MaxRestoreGlyph"
+                                  Data="M 0,0 H 9 V 9 H 0 Z"
+                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                  StrokeThickness="1.3"/>
+                        </Button>
+
+                        <!-- Close (Minimizes to Tray) -->
+                        <Button Click="OnCloseClick"
+                                Style="{StaticResource WindowCloseButtonStyle}"
+                                ToolTip="Minimize to System Tray"
+                                AutomationProperties.Name="Close Window">
+                            <Path Data="M 0,0 L 9,9 M 9,0 L 0,9"
+                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                  StrokeThickness="1.3" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- 2. MAIN WORKSPACE -->
+            <Grid Grid.Row="1" Margin="20,14,20,16">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/> <!-- Readiness Strip + Dynamic Banners -->
+                    <RowDefinition Height="*"/>    <!-- Dual Studio Channel Cards -->
+                    <RowDefinition Height="Auto"/> <!-- Transport Action Bar -->
+                    <RowDefinition Height="Auto"/> <!-- Status, VU Meter & Honest Limits -->
+                </Grid.RowDefinitions>
+
+                <!-- READINESS STRIP & CONTEXTUAL BANNERS -->
+                <StackPanel Grid.Row="0" Margin="0,0,0,12">
+                    <Border Style="{StaticResource StudioStripStyle}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <WrapPanel Grid.Column="0" VerticalAlignment="Center">
+                                <!-- Device readiness indicator -->
+                                <StackPanel Orientation="Horizontal" Margin="0,0,18,0">
+                                    <Ellipse Width="7" Height="7" VerticalAlignment="Center" Margin="0,0,7,0"
+                                             Fill="{DynamicResource SuccessBrush}"
+                                             Visibility="{Binding HasTwoOutputDevices, Converter={StaticResource BoolToVis}}"/>
+                                    <Ellipse Width="7" Height="7" VerticalAlignment="Center" Margin="0,0,7,0"
+                                             Fill="{DynamicResource WarningBrush}"
+                                             Visibility="{Binding HasTwoOutputDevices, Converter={StaticResource InverseBoolToVis}}"/>
+                                    <TextBlock Text="2+ Stereo Outputs" FontSize="12" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                </StackPanel>
+
+                                <!-- Instant Mode default speaker check -->
+                                <StackPanel Orientation="Horizontal" Margin="0,0,18,0"
+                                            Visibility="{Binding IsInstantMode, Converter={StaticResource BoolToVis}}">
+                                    <Ellipse Width="7" Height="7" VerticalAlignment="Center" Margin="0,0,7,0"
+                                             Fill="{DynamicResource SuccessBrush}"
+                                             Visibility="{Binding HasValidInstantSpeaker, Converter={StaticResource BoolToVis}}"/>
+                                    <Ellipse Width="7" Height="7" VerticalAlignment="Center" Margin="0,0,7,0"
+                                             Fill="{DynamicResource WarningBrush}"
+                                             Visibility="{Binding HasValidInstantSpeaker, Converter={StaticResource InverseBoolToVis}}"/>
+                                    <TextBlock FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}">
+                                        <Run Text="System Output: "/>
+                                        <Run Text="{Binding DefaultOutputSummary, Mode=OneWay}" FontWeight="SemiBold"
+                                             Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                    </TextBlock>
+                                </StackPanel>
+
+                                <!-- Compatibility Mode VB-CABLE check -->
+                                <StackPanel Orientation="Horizontal"
+                                            Visibility="{Binding IsCompatibilityMode, Converter={StaticResource BoolToVis}}">
+                                    <Ellipse Width="7" Height="7" VerticalAlignment="Center" Margin="0,0,7,0"
+                                             Fill="{DynamicResource SuccessBrush}"
+                                             Visibility="{Binding IsVbCableInstalled, Converter={StaticResource BoolToVis}}"/>
+                                    <Ellipse Width="7" Height="7" VerticalAlignment="Center" Margin="0,0,7,0"
+                                             Fill="{DynamicResource WarningBrush}"
+                                             Visibility="{Binding IsVbCableInstalled, Converter={StaticResource InverseBoolToVis}}"/>
+                                    <TextBlock Text="VB-CABLE Installed" FontSize="12" Margin="0,0,16,0"
+                                               Foreground="{DynamicResource TextSecondaryBrush}"/>
+
+                                    <Ellipse Width="7" Height="7" VerticalAlignment="Center" Margin="0,0,7,0"
+                                             Fill="{DynamicResource SuccessBrush}"
+                                             Visibility="{Binding IsVbCableDefault, Converter={StaticResource BoolToVis}}"/>
+                                    <Ellipse Width="7" Height="7" VerticalAlignment="Center" Margin="0,0,7,0"
+                                             Fill="{DynamicResource WarningBrush}"
+                                             Visibility="{Binding IsVbCableDefault, Converter={StaticResource InverseBoolToVis}}"/>
+                                    <TextBlock Text="CABLE Input Default" FontSize="12"
+                                               Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                </StackPanel>
+                            </WrapPanel>
+
+                            <!-- Right side: Buffer Selector + Refresh -->
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="Buffer" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}"
+                                           VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                <Border Background="{DynamicResource SurfaceInsetBrush}"
+                                        BorderBrush="{DynamicResource BorderSubtleBrush}"
+                                        BorderThickness="1" CornerRadius="7" Padding="2" Margin="0,0,10,0"
+                                        IsEnabled="{Binding CanChangeSetup}"
+                                        ToolTip="Audio buffer size: 80 ms (low latency), 100 ms (balanced), 140 ms (maximum stability)">
+                                    <StackPanel Orientation="Horizontal">
+                                        <RadioButton Content="80ms" IsChecked="{Binding IsBufferLow}"
+                                                     Style="{StaticResource SegmentedRadioStyle}" Padding="7,3" FontSize="11"/>
+                                        <RadioButton Content="100ms" IsChecked="{Binding IsBufferBalanced}"
+                                                     Style="{StaticResource SegmentedRadioStyle}" Padding="7,3" FontSize="11"/>
+                                        <RadioButton Content="140ms" IsChecked="{Binding IsBufferSafe}"
+                                                     Style="{StaticResource SegmentedRadioStyle}" Padding="7,3" FontSize="11"/>
+                                    </StackPanel>
+                                </Border>
+
+                                <Button Content="Refresh"
+                                        Command="{Binding RefreshDevicesCommand}"
+                                        IsEnabled="{Binding CanChangeSetup}"
+                                        Style="{StaticResource StudioCompactButtonStyle}"
+                                        AutomationProperties.Name="Refresh Audio Devices"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- Friendly Waiting-for-Bluetooth Banner -->
+                    <Border Margin="0,8,0,0" CornerRadius="10" Padding="14,9"
+                            Background="{DynamicResource WarningSubtleBrush}"
+                            BorderBrush="{DynamicResource WarningBrush}" BorderThickness="1"
+                            Visibility="{Binding ShowNeedsBluetoothBanner, Converter={StaticResource BoolToVis}}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" VerticalAlignment="Center" FontSize="12" TextWrapping="Wrap"
+                                       Foreground="{DynamicResource TextPrimaryBrush}"
+                                       Text="Connect two Bluetooth headphones or earbuds in Windows Settings to enable dual playback."/>
+                            <Button Grid.Column="1" Content="Bluetooth Settings"
+                                    Command="{Binding OpenBluetoothSettingsCommand}"
+                                    Style="{StaticResource StudioCompactButtonStyle}" Margin="12,0,0,0"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- Instant Mode Default-Speaker Conflict Banner -->
+                    <Border Margin="0,8,0,0" CornerRadius="10" Padding="14,9"
+                            Background="{DynamicResource WarningSubtleBrush}"
+                            BorderBrush="{DynamicResource WarningBrush}" BorderThickness="1"
+                            Visibility="{Binding ShowInstantSpeakerWarning, Converter={StaticResource BoolToVis}}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="{Binding InstantSpeakerWarningText}"
+                                       TextWrapping="Wrap" FontSize="12" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,12,0"/>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                <Button Content="Sound Settings" Command="{Binding OpenWindowsSoundSettingsCommand}"
+                                        Style="{StaticResource StudioCompactButtonStyle}" Margin="0,0,6,0"/>
+                                <Button Content="Use Compatibility (VB)" Command="{Binding SwitchToCompatibilityModeCommand}"
+                                        Style="{StaticResource StudioCompactButtonStyle}"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- Guided Compatibility Mode (VB) Setup Sheet -->
+                    <Border Margin="0,8,0,0" CornerRadius="10" Padding="14,10"
+                            Background="{DynamicResource AccentSubtleBrush}"
+                            BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1"
+                            Visibility="{Binding ShowCompatibilitySetupCard, Converter={StaticResource BoolToVis}}">
+                        <StackPanel>
+                            <TextBlock Text="Compatibility Mode Setup — auto-detects live"
+                                       FontSize="12.5" FontWeight="Bold" Margin="0,0,0,6"
+                                       Foreground="{DynamicResource TextPrimaryBrush}"/>
+
+                            <Grid Margin="0,0,0,5" Visibility="{Binding IsVbCableInstalled, Converter={StaticResource InverseBoolToVis}}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" TextWrapping="Wrap" FontSize="12" VerticalAlignment="Center"
+                                           Foreground="{DynamicResource TextSecondaryBrush}">
+                                    <Run Text="1. Install VB-CABLE: " FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                    <Run Text="Extract ZIP, run VBCABLE_Setup_x64.exe as Administrator, then restart Windows."/>
+                                </TextBlock>
+                                <Button Grid.Column="1" Content="Download VB-CABLE"
+                                        Command="{Binding OpenVbCableDownloadCommand}"
+                                        Style="{StaticResource StudioCompactButtonStyle}" Margin="10,0,0,0"/>
+                            </Grid>
+
+                            <Grid Visibility="{Binding IsVbCableDefault, Converter={StaticResource InverseBoolToVis}}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" TextWrapping="Wrap" FontSize="12" VerticalAlignment="Center"
+                                           Foreground="{DynamicResource TextSecondaryBrush}">
+                                    <Run Text="2. Set Default Output: " FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                    <Run Text="Pick 'CABLE Input (VB-Audio Virtual Cable)' in Windows Sound Settings."/>
+                                </TextBlock>
+                                <Button Grid.Column="1" Content="Sound Settings"
+                                        Command="{Binding OpenWindowsSoundSettingsCommand}"
+                                        Style="{StaticResource StudioCompactButtonStyle}" Margin="10,0,0,0"/>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Switch-Back Reminder after Stopping VB-CABLE Mode -->
+                    <Border Margin="0,8,0,0" CornerRadius="10" Padding="14,8"
+                            Background="{DynamicResource SuccessSubtleBrush}"
+                            BorderBrush="{DynamicResource SuccessBrush}" BorderThickness="1"
+                            Visibility="{Binding ShowSwitchBackReminder, Converter={StaticResource BoolToVis}}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" VerticalAlignment="Center" FontSize="12"
+                                       Text="All done? Switch your Windows output back from 'CABLE Input' to your normal speakers."
+                                       Foreground="{DynamicResource TextPrimaryBrush}"/>
+                            <Button Grid.Column="1" Content="Sound Settings"
+                                    Command="{Binding OpenWindowsSoundSettingsCommand}"
+                                    Style="{StaticResource StudioCompactButtonStyle}" Margin="10,0,0,0"/>
+                        </Grid>
+                    </Border>
+                </StackPanel>
+
+                <!-- DUAL STUDIO CHANNEL CARDS WITH CENTER SWAP BUTTON -->
+                <Grid Grid.Row="1" Margin="0,0,0,14">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="46"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- CHANNEL A -->
+                    <Border Grid.Column="0" Style="{StaticResource StudioCardStyle}">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+
+                            <!-- Channel Header -->
+                            <Grid Grid.Row="0" Margin="0,0,0,12">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Border Width="20" Height="20" CornerRadius="5"
+                                            Background="{DynamicResource AccentSubtleBrush}" Margin="0,0,8,0">
+                                        <TextBlock Text="A" FontSize="11" FontWeight="Bold"
+                                                   Foreground="{DynamicResource AccentBrush}"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <TextBlock Text="CHANNEL A" FontSize="11.5" FontWeight="Bold"
+                                               Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                                </StackPanel>
+
+                                <Border HorizontalAlignment="Right" CornerRadius="6" Padding="8,3"
+                                        Background="{DynamicResource SurfaceInsetBrush}"
+                                        BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1">
+                                    <TextBlock Text="{Binding StatusBadgeA}"
+                                               FontFamily="Cascadia Mono, Consolas" FontSize="11"
+                                               Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                </Border>
+                            </Grid>
+
+                            <!-- Device Selector -->
+                            <ComboBox Grid.Row="1" Margin="0,0,0,18"
+                                      ItemsSource="{Binding OutputDevices}"
+                                      SelectedItem="{Binding SelectedDeviceA}"
+                                      ItemTemplate="{StaticResource DeviceItemTemplate}"
+                                      IsEnabled="{Binding CanChangeSetup}"
+                                      Style="{StaticResource StudioComboBoxStyle}"
+                                      AutomationProperties.Name="Channel A Device"/>
+
+                            <!-- Volume Fader -->
+                            <StackPanel Grid.Row="2" Margin="0,0,0,18">
+                                <Grid Margin="0,0,0,6">
+                                    <TextBlock Text="Output Gain" FontSize="12" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                        <TextBlock Text="{Binding VolumeAPercent, StringFormat={}{0:0}%}"
+                                                   FontFamily="Cascadia Mono, Consolas" FontSize="12.5" FontWeight="Bold"
+                                                   VerticalAlignment="Center" MinWidth="40" TextAlignment="Right"
+                                                   Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,10,0"/>
+                                        <ToggleButton Content="Mute" IsChecked="{Binding IsMutedA}"
+                                                      Style="{StaticResource StudioToggleStyle}"
+                                                      AutomationProperties.Name="Mute Channel A"/>
+                                    </StackPanel>
+                                </Grid>
+                                <Slider Minimum="0" Maximum="100" SmallChange="5" LargeChange="10"
+                                        Value="{Binding VolumeAPercent}"
+                                        Style="{StaticResource StudioFaderSliderStyle}"
+                                        AutomationProperties.Name="Channel A Volume"/>
+                            </StackPanel>
+
+                            <!-- Sync Delay Fader -->
+                            <StackPanel Grid.Row="3">
+                                <Grid Margin="0,0,0,6">
+                                    <TextBlock Text="Sync Offset" FontSize="12" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                        <TextBlock Text="{Binding DelayA, StringFormat={}{0} ms}"
+                                                   FontFamily="Cascadia Mono, Consolas" FontSize="12.5" FontWeight="Bold"
+                                                   VerticalAlignment="Center" MinWidth="48" TextAlignment="Right"
+                                                   Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,8,0"/>
+                                        <Button Content="-5" Command="{Binding NudgeDelayACommand}" CommandParameter="-5"
+                                                Style="{StaticResource StudioCompactButtonStyle}" Margin="0,0,4,0"/>
+                                        <Button Content="+5" Command="{Binding NudgeDelayACommand}" CommandParameter="5"
+                                                Style="{StaticResource StudioCompactButtonStyle}" Margin="0,0,4,0"/>
+                                        <Button Content="0" Command="{Binding ResetDelayACommand}"
+                                                Style="{StaticResource StudioCompactButtonStyle}" ToolTip="Reset offset to 0 ms"/>
+                                    </StackPanel>
+                                </Grid>
+                                <Slider Minimum="0" Maximum="500" TickFrequency="5" IsSnapToTickEnabled="True"
+                                        SmallChange="5" LargeChange="25"
+                                        Value="{Binding DelayA}"
+                                        Style="{StaticResource StudioFaderSliderStyle}"
+                                        AutomationProperties.Name="Channel A Sync Offset"/>
+                            </StackPanel>
+
+                            <!-- Channel Telemetry Strip -->
+                            <Border Grid.Row="4" VerticalAlignment="Bottom" Margin="0,16,0,0"
+                                    Background="{DynamicResource SurfaceInsetBrush}"
+                                    CornerRadius="7" Padding="10,6">
+                                <TextBlock Text="{Binding TelemetryA}"
+                                           FontFamily="Cascadia Mono, Consolas" FontSize="10.8"
+                                           Foreground="{DynamicResource TextMutedBrush}"/>
+                            </Border>
+                        </Grid>
+                    </Border>
+
+                    <!-- CENTER SWAP BUTTON -->
+                    <Button Grid.Column="1"
+                            Command="{Binding SwapDevicesCommand}"
+                            IsEnabled="{Binding CanChangeSetup}"
+                            Style="{StaticResource SwapCircleButtonStyle}"
+                            HorizontalAlignment="Center" VerticalAlignment="Center"
+                            ToolTip="Swap Channel A and Channel B"
+                            AutomationProperties.Name="Swap Output A and Output B">
+                        <Path Data="M 2,5 H 12 M 9,2 L 12,5 L 9,8 M 12,11 H 2 M 5,8 L 2,11 L 5,14"
+                              Stroke="{DynamicResource TextSecondaryBrush}"
+                              StrokeThickness="1.4"
+                              StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                              Width="14" Height="16"/>
+                    </Button>
+
+                    <!-- CHANNEL B -->
+                    <Border Grid.Column="2" Style="{StaticResource StudioCardStyle}">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+
+                            <!-- Channel Header -->
+                            <Grid Grid.Row="0" Margin="0,0,0,12">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Border Width="20" Height="20" CornerRadius="5"
+                                            Background="{DynamicResource AccentSubtleBrush}" Margin="0,0,8,0">
+                                        <TextBlock Text="B" FontSize="11" FontWeight="Bold"
+                                                   Foreground="{DynamicResource AccentBrush}"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <TextBlock Text="CHANNEL B" FontSize="11.5" FontWeight="Bold"
+                                               Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                                </StackPanel>
+
+                                <Border HorizontalAlignment="Right" CornerRadius="6" Padding="8,3"
+                                        Background="{DynamicResource SurfaceInsetBrush}"
+                                        BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1">
+                                    <TextBlock Text="{Binding StatusBadgeB}"
+                                               FontFamily="Cascadia Mono, Consolas" FontSize="11"
+                                               Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                </Border>
+                            </Grid>
+
+                            <!-- Device Selector -->
+                            <ComboBox Grid.Row="1" Margin="0,0,0,18"
+                                      ItemsSource="{Binding OutputDevices}"
+                                      SelectedItem="{Binding SelectedDeviceB}"
+                                      ItemTemplate="{StaticResource DeviceItemTemplate}"
+                                      IsEnabled="{Binding CanChangeSetup}"
+                                      Style="{StaticResource StudioComboBoxStyle}"
+                                      AutomationProperties.Name="Channel B Device"/>
+
+                            <!-- Volume Fader -->
+                            <StackPanel Grid.Row="2" Margin="0,0,0,18">
+                                <Grid Margin="0,0,0,6">
+                                    <TextBlock Text="Output Gain" FontSize="12" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                        <TextBlock Text="{Binding VolumeBPercent, StringFormat={}{0:0}%}"
+                                                   FontFamily="Cascadia Mono, Consolas" FontSize="12.5" FontWeight="Bold"
+                                                   VerticalAlignment="Center" MinWidth="40" TextAlignment="Right"
+                                                   Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,10,0"/>
+                                        <ToggleButton Content="Mute" IsChecked="{Binding IsMutedB}"
+                                                      Style="{StaticResource StudioToggleStyle}"
+                                                      AutomationProperties.Name="Mute Channel B"/>
+                                    </StackPanel>
+                                </Grid>
+                                <Slider Minimum="0" Maximum="100" SmallChange="5" LargeChange="10"
+                                        Value="{Binding VolumeBPercent}"
+                                        Style="{StaticResource StudioFaderSliderStyle}"
+                                        AutomationProperties.Name="Channel B Volume"/>
+                            </StackPanel>
+
+                            <!-- Sync Delay Fader -->
+                            <StackPanel Grid.Row="3">
+                                <Grid Margin="0,0,0,6">
+                                    <TextBlock Text="Sync Offset" FontSize="12" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                        <TextBlock Text="{Binding DelayB, StringFormat={}{0} ms}"
+                                                   FontFamily="Cascadia Mono, Consolas" FontSize="12.5" FontWeight="Bold"
+                                                   VerticalAlignment="Center" MinWidth="48" TextAlignment="Right"
+                                                   Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,8,0"/>
+                                        <Button Content="-5" Command="{Binding NudgeDelayBCommand}" CommandParameter="-5"
+                                                Style="{StaticResource StudioCompactButtonStyle}" Margin="0,0,4,0"/>
+                                        <Button Content="+5" Command="{Binding NudgeDelayBCommand}" CommandParameter="5"
+                                                Style="{StaticResource StudioCompactButtonStyle}" Margin="0,0,4,0"/>
+                                        <Button Content="0" Command="{Binding ResetDelayBCommand}"
+                                                Style="{StaticResource StudioCompactButtonStyle}" ToolTip="Reset offset to 0 ms"/>
+                                    </StackPanel>
+                                </Grid>
+                                <Slider Minimum="0" Maximum="500" TickFrequency="5" IsSnapToTickEnabled="True"
+                                        SmallChange="5" LargeChange="25"
+                                        Value="{Binding DelayB}"
+                                        Style="{StaticResource StudioFaderSliderStyle}"
+                                        AutomationProperties.Name="Channel B Sync Offset"/>
+                            </StackPanel>
+
+                            <!-- Channel Telemetry Strip -->
+                            <Border Grid.Row="4" VerticalAlignment="Bottom" Margin="0,16,0,0"
+                                    Background="{DynamicResource SurfaceInsetBrush}"
+                                    CornerRadius="7" Padding="10,6">
+                                <TextBlock Text="{Binding TelemetryB}"
+                                           FontFamily="Cascadia Mono, Consolas" FontSize="10.8"
+                                           Foreground="{DynamicResource TextMutedBrush}"/>
+                            </Border>
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <!-- PRIMARY TRANSPORT BAR -->
+                <Grid Grid.Row="2" Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="10"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Button Grid.Column="0"
+                            Content="{Binding PrimaryButtonText}"
+                            Command="{Binding ToggleStartStopCommand}"
+                            IsEnabled="{Binding CanStart}"
+                            Visibility="{Binding IsRunning, Converter={StaticResource InverseBoolToVis}}"
+                            Style="{StaticResource PrimaryStartButtonStyle}"
+                            AutomationProperties.Name="Start Dual Audio"/>
+
+                    <Button Grid.Column="0"
+                            Content="{Binding PrimaryButtonText}"
+                            Command="{Binding ToggleStartStopCommand}"
+                            Visibility="{Binding IsRunning, Converter={StaticResource BoolToVis}}"
+                            Style="{StaticResource PrimaryStopButtonStyle}"
+                            AutomationProperties.Name="Stop Dual Audio"/>
+
+                    <Button Grid.Column="2"
+                            Content="{Binding CalibrateButtonText}"
+                            Command="{Binding ToggleCalibrationCommand}"
+                            IsEnabled="{Binding IsRunning}"
+                            Style="{StaticResource StudioButtonStyle}"
+                            Padding="22,12" FontSize="13"
+                            ToolTip="Play sharp alignment clicks on both outputs while adjusting sync offset."
+                            AutomationProperties.Name="Toggle Calibration Clicks"/>
+                </Grid>
+
+                <!-- STATUS, LIVE SIGNAL METER & HONEST LATENCY NOTE -->
+                <Border Grid.Row="3" Style="{StaticResource StudioStripStyle}">
+                    <StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="150"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Status text -->
+                            <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,14,0">
+                                <TextBlock Text="{Binding StatusHeadline}" FontSize="12.5" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                <TextBlock Text="{Binding StatusFixHint}" FontSize="11.5" TextWrapping="Wrap"
+                                           Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,2,0,0"
+                                           Visibility="{Binding StatusFixHint, Converter={StaticResource StringToVis}}"/>
+                            </StackPanel>
+
+                            <!-- Live Input Signal VU Meter -->
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,14,0">
+                                <TextBlock Text="INPUT SIGNAL" FontSize="9.5" FontWeight="Bold"
+                                           Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,0,4"/>
+                                <ProgressBar Value="{Binding PeakLevelPercent}"
+                                             Style="{StaticResource StudioVuMeterStyle}"
+                                             AutomationProperties.Name="Live Audio Signal Level"/>
+                            </StackPanel>
+
+                            <!-- Monospace Session Clock -->
+                            <TextBlock Grid.Column="2" Text="{Binding ElapsedText}"
+                                       FontFamily="Cascadia Mono, Consolas" FontSize="13" FontWeight="Bold"
+                                       VerticalAlignment="Center"
+                                       Foreground="{DynamicResource TextSecondaryBrush}"/>
+                        </Grid>
+
+                        <TextBlock Margin="0,7,0,0" FontSize="10.8" TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TextMutedBrush}"
+                                   Text="Bluetooth latency (100–300 ms) is inherent to A2DP; Zyro aligns both outputs with each other. For movie lip-sync, adjust audio delay in VLC. Closing minimizes Zyro to the tray."/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>

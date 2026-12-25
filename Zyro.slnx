@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Zyro.App/Zyro.App.csproj" />
+    <Project Path="src/Zyro.Audio/Zyro.Audio.csproj" />
+    <Project Path="src/Zyro.Core/Zyro.Core.csproj" />
+    <Project Path="src/Zyro.Feasibility/Zyro.Feasibility.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Zyro.Tests/Zyro.Tests.csproj" />
+  </Folder>
+</Solution>
